@@ -1,0 +1,165 @@
+{
+  "name": "local-purge-ultra",
+  "version": "2.0.0",
+  "description": "破甲 Ultra：提示词段与题材规则管理插件（合并 dsh-purge-go 与 local-purge-pro）。dsh-go 原生界面 + Cordis 双载体。",
+  "type": "module",
+  "main": "lib/index.js",
+  "license": "MIT",
+  "files": [
+    "lib",
+    "assets",
+    "skills",
+    "presets",
+    "docs",
+    "cordis.patch.yml",
+    "README.md",
+    "package.json"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "compatibility": {
+      "dsh": ">=0.2.1-rc.1 <0.3.0",
+      "profiles": [
+        "desktop",
+        "web",
+        "mobile"
+      ]
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "破甲 Ultra",
+      "en": "Purge Ultra"
+    },
+    "icon": "wrench",
+    "wants": [],
+    "contributes": {
+      "composer.strip": [
+        {
+          "id": "status",
+          "icon": "wrench",
+          "text": "破甲",
+          "panel": "overview"
+        }
+      ],
+      "composer.actions": [
+        {
+          "id": "power",
+          "label": {
+            "zh": "破甲开关",
+            "en": "Purge"
+          },
+          "icon": "power"
+        },
+        {
+          "id": "reload",
+          "label": {
+            "zh": "重读正文",
+            "en": "Reload"
+          },
+          "icon": "refresh"
+        }
+      ],
+      "composer.tools": [
+        {
+          "id": "body",
+          "label": {
+            "zh": "正文",
+            "en": "Prompt"
+          },
+          "icon": "document",
+          "panel": "prompt"
+        },
+        {
+          "id": "scan",
+          "label": {
+            "zh": "体检",
+            "en": "Check"
+          },
+          "icon": "bug",
+          "panel": "diag"
+        }
+      ],
+      "panels": [
+        {
+          "id": "overview",
+          "title": {
+            "zh": "破甲",
+            "en": "Purge"
+          },
+          "icon": "wrench",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
+        },
+        {
+          "id": "prompt",
+          "title": {
+            "zh": "提示词",
+            "en": "Prompt"
+          },
+          "icon": "document",
+          "placement": [
+            "session.tab",
+            "chat.panel"
+          ],
+          "presentation": "sheet"
+        },
+        {
+          "id": "rules",
+          "title": {
+            "zh": "规则层",
+            "en": "Rules"
+          },
+          "icon": "list",
+          "placement": [
+            "session.tab"
+          ]
+        },
+        {
+          "id": "diag",
+          "title": {
+            "zh": "注入体检",
+            "en": "Check"
+          },
+          "icon": "bug",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
+        }
+      ],
+      "session.actions": [
+        {
+          "id": "export",
+          "label": {
+            "zh": "导出注入",
+            "en": "Export"
+          },
+          "icon": "download"
+        },
+        {
+          "id": "reseed",
+          "label": {
+            "zh": "重铺正文",
+            "en": "Reseed"
+          },
+          "icon": "refresh"
+        }
+      ],
+      "turn.note": [
+        {
+          "id": "tokens"
+        }
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.1-rc.1 <0.3.0"
+  }
+}

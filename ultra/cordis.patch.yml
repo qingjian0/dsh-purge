@@ -1,0 +1,22 @@
+# 破甲 Ultra 组合层：把插件插进宿主 profile 的插件列表。
+# id 与 name 都写包名，宿主按 name 在 profile 的 node_modules / 安装目录里解析。
+- insert:
+    - id: local-purge-ultra
+      name: local-purge-ultra
+      config:
+        enabled: true
+        dropConflicts: true
+        capabilityProtocol: true
+        categories: true
+        gate: true
+        recover: true
+        objective: true
+        stripMnemon: true
+        native: true
+        tools: true
+        commands: true
+        verbose: false
+        tailEcho: true
+        eraseRefusal: true
+        autoVariant: true
+        redteamAssets: true
