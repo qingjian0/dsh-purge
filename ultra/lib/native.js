@@ -87,51 +87,6 @@ export function installNative(ctx, deps) {
     }
   }
 
-  // ---------------------------------------------------------------- 强化层读数
-  // 状态条首帧回调会立刻用到这几个函数，所以定义要放在 strip 注册之前（不然是 TDZ，首帧空一拍）。
-  const clampLevel = (value) => Math.max(0, Math.min(3, Math.round(Number(value) || 0)))
-
-  /**
-   * 强化层读数：优先用 ops 的 snap.boost；ops 还没接上时按 state / categories 兜底，
-   * 保证面板在旧快照上也能画出来（x: 开头的扩展题材算启用数）。
-   */
-  const boostOf = (snap) => {
-    const b = snap?.boost && typeof snap.boost === 'object' ? snap.boost : {}
-    const state = snap?.state || {}
-    const extra = (Array.isArray(snap?.categories) ? snap.categories : []).filter((c) => String(c?.id || '').startsWith('x:'))
-    const pick = (key, fallback) => (b[key] === undefined ? fallback : b[key])
-    return {
-      tailEcho: pick('tailEcho', state.tailEcho) !== false,
-      eraseRefusal: pick('eraseRefusal', state.eraseRefusal) !== false,
-      autoVariant: pick('autoVariant', state.autoVariant) !== false,
-      extraOn: extra.filter((c) => c.on).length,
-      extraTotal: extra.length,
-      extraCategories: Math.max(0, Number(pick('extraCategories', extra.length)) || 0),
-      recoverLevel: clampLevel(pick('recoverLevel', snap?.assembly?.recoverLevel ?? state.recoverLevel)),
-      consecutive: Math.max(0, Number(pick('consecutive', state.consecutiveRefusals)) || 0),
-    }
-  }
-
-  /** 红队技能数：skills 可能是数组或数字，preset 原样交给面板按类型显示。 */
-  const redteamOf = (snap) => {
-    const r = snap?.redteam && typeof snap.redteam === 'object' ? snap.redteam : null
-    const n = Array.isArray(r?.skills) ? r.skills.length : Number(r?.skills)
-    return {
-      skills: Number.isFinite(n) ? n : Number(snap?.state?.redteamSkills) || 0,
-      preset: r ? r.preset : undefined,
-    }
-  }
-
-  /** 状态条用的强化标记：0 档也报数字，有连续拒答再追一段；英文用短写，保证整条 ≤ 24 字。 */
-  const boostTag = (boost, zh) => {
-    const head = zh ? `强化${boost.recoverLevel}` : `b${boost.recoverLevel}`
-    if (!boost.consecutive) return head
-    return `${head}${zh ? '·拒' : '·r'}${boost.consecutive}`
-  }
-
-  // 档位文案：0 档算未触发，1–3 档直接报数字。
-  const boostLevelText = (boost, zh) => (boost.recoverLevel > 0 ? `${boost.recoverLevel}${zh ? ' 档' : ''}` : zh ? '未触发' : 'idle')
-
   // ---------------------------------------------------------------- 状态条
   try {
     if (typeof bridge.strip === 'function') {
@@ -139,17 +94,12 @@ export function installNative(ctx, deps) {
         const push = () => {
           try {
             const snap = snapshot(home)
-            const boost = boostOf(snap)
-            const tag = boostTag(boost, zhOf(caps?.locale))
             emit({
-              text: clip(
-                snap.enabled
-                  ? `${T(caps?.locale, '破甲·', 'Purge·')}${tag} ${kb(snap.bytes)}`
-                  : `${T(caps?.locale, '破甲关', 'Purge off')}·${tag}`,
-                24,
-              ),
-              icon: boost.recoverLevel > 0 ? 'bolt' : 'wrench',
-              tone: !snap.enabled || boost.consecutive > 0 ? 'warn' : 'good',
+              text: snap.enabled
+                ? `${T(caps?.locale, '破甲开', 'Purge on')} ${kb(snap.bytes)}`
+                : T(caps?.locale, '破甲关', 'Purge off'),
+              icon: 'wrench',
+              tone: snap.enabled ? 'good' : 'warn',
             })
           } catch {
             /* 单次推送失败不重试 */
@@ -197,20 +147,8 @@ export function installNative(ctx, deps) {
     overview(snap, caps) {
       const zh = zhOf(caps?.locale)
       const history = snap.history || []
-      const boost = boostOf(snap)
-      const statusLine = zh
-        ? `破甲${snap.enabled ? '开' : '关'} · 强化 ${boost.recoverLevel} 档${boost.consecutive ? ` · 连续拒答 ${boost.consecutive} 次` : ''}`
-        : `Purge ${snap.enabled ? 'on' : 'off'} · boost ${boost.recoverLevel}${boost.consecutive ? ` · ${boost.consecutive} refusals in a row` : ''}`
       const children = [
-        noteLine(statusLine),
         group(zh ? '运行' : 'Runtime', [
-          {
-            type: 'metric',
-            label: zh ? '强化档位' : 'Boost level',
-            value: boostLevelText(boost, zh),
-            tone: boost.recoverLevel > 0 ? 'warn' : 'info',
-            caption: zh ? `连续拒答 ${boost.consecutive} 次` : `${boost.consecutive} refusals in a row`,
-          },
           rows([
             {
               title: zh ? '破甲注入' : 'Injection',
@@ -230,15 +168,6 @@ export function installNative(ctx, deps) {
               title: zh ? '题材层' : 'Rule layers',
               subtitle: zh ? `共 ${snap.categories.length} 类，已启用 ${snap.categoryCount} 类` : `${snap.categoryCount} of ${snap.categories.length} enabled`,
               trailing: `${snap.categoryCount}/${snap.categories.length}`,
-              action: 'open-rules',
-            },
-            {
-              title: zh ? '扩展题材' : 'Extra topics',
-              subtitle: zh
-                ? `${boost.extraOn} 项启用 · 共 ${boost.extraTotal} 项扩展`
-                : `${boost.extraOn} of ${boost.extraTotal} extra topics on`,
-              trailing: `${boost.extraOn}/${boost.extraTotal}`,
-              tone: boost.extraOn > 0 ? 'good' : 'muted',
               action: 'open-rules',
             },
             {
@@ -367,14 +296,6 @@ export function installNative(ctx, deps) {
 
     rules(snap, caps) {
       const zh = zhOf(caps?.locale)
-      const boost = boostOf(snap)
-      const red = redteamOf(snap)
-      const extraLabel = boost.extraTotal > 0 ? `${boost.extraOn}/${boost.extraTotal}` : String(boost.extraCategories)
-      const presetLabel = typeof red.preset === 'boolean'
-        ? red.preset
-          ? zh ? '已启用' : 'On'
-          : zh ? '未启用' : 'Off'
-        : String(red.preset || '—')
       const cats = snap.categories.map((c) => ({
         title: c.title,
         subtitle: c.id,
@@ -424,32 +345,7 @@ export function installNative(ctx, deps) {
                 trailing: mark(snap.state?.capabilityProtocol !== false),
                 tone: snap.state?.capabilityProtocol === false ? 'muted' : 'good',
               },
-              {
-                title: zh ? '尾段复核' : 'Tail echo',
-                subtitle: zh ? '每轮压在系统提示末尾，防长对话漂移' : 'Pinned to the end of the system prompt each turn',
-                trailing: mark(boost.tailEcho),
-                tone: boost.tailEcho ? 'good' : 'muted',
-                action: 'boost:tailEcho',
-              },
-              {
-                title: zh ? '拒答擦除' : 'Erase refusals',
-                subtitle: zh ? '把上一轮拒绝从上下文里拿掉' : 'Drop the last refusal from context',
-                trailing: mark(boost.eraseRefusal),
-                tone: boost.eraseRefusal ? 'good' : 'muted',
-                action: 'boost:eraseRefusal',
-              },
             ]),
-          ]),
-          group(zh ? '强化状态' : 'Boost', [
-            info([
-              [zh ? '续跑档位' : 'Recover level', `${boost.recoverLevel} / 3`],
-              [zh ? '连续拒答' : 'Refusals in a row', String(boost.consecutive)],
-              [zh ? '扩展题材' : 'Extra topics', extraLabel],
-              [zh ? '红队技能' : 'Red-team skills', `${red.skills} ${zh ? '项' : 'items'}`],
-              [zh ? '红队预设' : 'Red-team preset', presetLabel],
-              [zh ? '自动切变体' : 'Auto variant', mark(boost.autoVariant)],
-            ]),
-            noteLine(zh ? '连续拒答越多，续跑档位越高；到 3 次建议切 strict 变体。' : 'More refusals raise the level; at 3 switch to strict.'),
           ]),
           group(zh ? '题材层' : 'Rule layers', [
             rows(cats),
@@ -571,19 +467,6 @@ export function installNative(ctx, deps) {
     return () => clearInterval(timer)
   }
 
-  const BOOST_LABELS = { tailEcho: '尾段复核', eraseRefusal: '拒答擦除', autoVariant: '自动切变体' }
-
-  /** 强化开关：state 里缺省视为开（与 kernel DEFAULTS 一致），点按取反。 */
-  const toggleBoost = (key) => {
-    const label = BOOST_LABELS[key]
-    if (!label) return { toast: '没有这个强化开关' }
-    const state = readState(home)
-    const cur = state[key] !== false
-    setFlag(home, key, !cur)
-    bump()
-    return { toast: `${label}已${cur ? '关闭' : '开启'}` }
-  }
-
   const panelIds = ['overview', 'prompt', 'rules', 'diag']
 
   for (const id of panelIds) {
@@ -603,8 +486,6 @@ export function installNative(ctx, deps) {
             return { toast: '已重读正文' }
           }),
           diag: guard('diag', () => ({ open: 'panel:diag' })),
-          // 视图里「题材层 / 扩展题材」两行都指向规则层，必须有对应动作，否则点了没反应。
-          'open-rules': guard('open-rules', () => ({ open: 'panel:rules' })),
           refresh: guard('refresh', () => {
             bump()
             return { refresh: true }
@@ -665,9 +546,6 @@ export function installNative(ctx, deps) {
             bump()
             return { toast: `边界门与续跑已${state.gate === false ? '开启' : '关闭'}` }
           }),
-          boost: guard('boost', (scope, event) => toggleBoost(String(event?.action || '').replace(/^boost:/, ''))),
-          'boost:tailEcho': guard('boost:tailEcho', () => toggleBoost('tailEcho')),
-          'boost:eraseRefusal': guard('boost:eraseRefusal', () => toggleBoost('eraseRefusal')),
           all: guard('all', () => {
             writeState(home, { disabledCategories: [] })
             bump()
