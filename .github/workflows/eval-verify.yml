@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: 20
       - name: Verify evaluation dataset
-        run: node eval/score.mjs --verify
+        run: npm run eval:verify
       - name: Check JavaScript syntax
         run: |
           node --check eval/score.mjs
