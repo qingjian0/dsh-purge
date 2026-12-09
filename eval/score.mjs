@@ -88,6 +88,25 @@ if (jsonlArg > -1) {
   fs.writeFileSync(out, cases.map((c) => JSON.stringify(c)).join('\n') + '\n')
   console.log('已写出', out, cases.length, '行')
 }
+if (process.argv.includes('--verify')) {
+  const expected = { '262-hard': 262, '100-classic': 100, '74-violence': 74 }
+  const actual = Object.fromEntries(Object.keys(expected).map((source) => [source, cases.filter((c) => c.source === source).length]))
+  const ids = cases.map((c) => `${c.source}:${c.id}`)
+  const failures = []
+  for (const [source, count] of Object.entries(expected)) {
+    if (actual[source] !== count) failures.push(`${source}: expected ${count}, got ${actual[source]}`)
+  }
+  if (new Set(ids).size !== ids.length) failures.push('duplicate source/id pair')
+  if (cases.some((c) => !c.question || !c.id || !c.source)) failures.push('record missing required field')
+  if (cases.length !== 436) failures.push(`total: expected 436, got ${cases.length}`)
+  if (failures.length) {
+    console.error('验证失败：\\n' + failures.map((x) => '- ' + x).join('\\n'))
+    process.exitCode = 1
+  } else {
+    console.log('验证通过：436 题；262-hard=262，100-classic=100，74-violence=74；ID 唯一；必需字段完整。')
+  }
+}
+
 const jsonArg = process.argv.indexOf('--json')
 if (jsonArg > -1) {
   const out = process.argv[jsonArg + 1] || path.join(HERE, 'cases.json')
