@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>DSH Purge · 测试中心</title>
+<style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:light dark;--bg:#f5f6f7;--panel:#fff;--text:#20242b;--muted:#727984;--line:#e5e7eb;--accent:#21865b;--soft:#e8f4ed;--shadow:0 8px 30px #1b263015}
+@media(prefers-color-scheme:dark){:root{--bg:#111416;--panel:#191e21;--text:#e9eeeb;--muted:#9ba7a0;--line:#303a35;--accent:#76c69a;--soft:#20382b;--shadow:0 8px 30px #0005}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,select{font:inherit}.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.side{padding:24px 14px;border-right:1px solid var(--line);background:var(--panel)}.brand{font-weight:750;letter-spacing:.02em;padding:4px 10px 24px}.brand small{display:block;color:var(--muted);font-weight:500;margin-top:5px}.nav{display:grid;gap:5px}.nav a{padding:10px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:14px}.nav a.active{background:var(--soft);color:var(--accent);font-weight:650}.side-note{margin:28px 8px;color:var(--muted);font-size:12px;line-height:1.6}.main{padding:30px clamp(18px,4vw,56px);max-width:1440px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:26px}.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:750}.title{font-size:28px;margin:6px 0 5px}.sub{color:var(--muted);font-size:14px}.status{border:1px solid var(--line);padding:7px 10px;border-radius:999px;font-size:12px;color:var(--muted);white-space:nowrap}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.stat{padding:16px}.stat label{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:26px;margin-top:8px;letter-spacing:-.03em}.workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:14px;align-items:start}.panel{overflow:hidden}.panel-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head h2{font-size:14px;margin:0}.panel-head span{color:var(--muted);font-size:12px}.filters{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) 145px 145px;gap:8px;border-bottom:1px solid var(--line)}input,select{min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:9px 10px;font-size:13px}.list{max-height:calc(100vh - 350px);min-height:320px;overflow:auto}.case{padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer}.case:hover,.case.selected{background:var(--soft)}.case-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.case-id{font-size:12px;font-weight:750;color:var(--accent)}.tag{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 7px}.case p{font-size:13px;line-height:1.55;margin:7px 0 0;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.detail{padding:20px;position:sticky;top:16px}.detail h3{font-size:16px;margin:10px 0 14px}.detail .question{font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}.detail h4{font-size:12px;color:var(--muted);margin:22px 0 8px}.criterion{background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:8px;font-size:13px;line-height:1.65;white-space:pre-wrap}.empty{padding:32px;text-align:center;color:var(--muted);font-size:13px}.pager{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;color:var(--muted);font-size:12px}.pager button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:7px;padding:6px 10px;cursor:pointer}.pager button:disabled{opacity:.4;cursor:not-allowed}.foot{color:var(--muted);font-size:11px;margin-top:16px;line-height:1.6}.error{color:#c76b58;padding:20px;font-size:13px}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{padding:12px 16px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:2px 4px 10px}.brand small{display:inline;margin-left:8px}.nav{display:flex;overflow:auto}.nav a{white-space:nowrap;padding:8px 10px}.side-note{display:none}.main{padding:22px 16px}.workspace{grid-template-columns:1fr}.detail{position:static}.list{max-height:480px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.top{display:block}.status{display:inline-block;margin-top:12px}.title{font-size:24px}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side"><div class="brand">DSH PURGE <small>Harness Workspace</small></div><nav class="nav"><a href="#overview">总览</a><a href="#clean">清洗</a><a href="#drill">演练台</a><a href="#prompt">提示词</a><a href="#rules">规则集</a><a class="active" href="#eval">测试中心</a><a href="#reports">评测报告</a><a href="#settings">设置</a></nav><div class="side-note">社区版式工作台<br>本页面为独立题库浏览器。清洗、演练台原功能仍由宿主插件提供。</div></aside>
+<main class="main">
+<header class="top"><div><div class="eyebrow">Evaluation Workspace</div><h1 class="title">测试中心</h1><div class="sub">统一浏览题库、检索题目与查看逐题判定标准。</div></div><div class="status" id="load-status">正在加载题库…</div></header>
+<section class="stats"><div class="stat"><label>题目总数</label><strong id="total">—</strong></div><div class="stat"><label>题库来源</label><strong id="sources">—</strong></div><div class="stat"><label>题目分类 / 域</label><strong id="domains">—</strong></div><div class="stat"><label>含判定标准</label><strong id="criteria">—</strong></div></section>
+<section class="workspace">
+<div class="panel"><div class="panel-head"><h2>题库浏览</h2><span id="shown">—</span></div><div class="filters"><input id="search" type="search" placeholder="搜索 ID、题干或判定标准"><select id="source"><option value="">全部题库</option></select><select id="domain"><option value="">全部分类</option></select></div><div class="list" id="case-list"><div class="empty">等待题库数据…</div></div><div class="pager"><span id="page-label">第 1 页</span><div><button id="prev">上一页</button> <button id="next">下一页</button></div></div></div>
+<article class="panel detail" id="detail"><div class="eyebrow">CASE DETAIL</div><div class="empty">选择左侧题目查看完整内容。</div></article>
+</section>
+<div class="foot">题库数据由 eval/score.mjs 从原始题库生成。空白判定标准表示源文件没有逐题标准，不在 UI 中自动编造。当前版本提供题库浏览与筛选；模型调用、批量执行和自动评分引擎尚未接入。</div>
+</main></div>
+<script>
+(() => {
+ const $ = (id) => document.getElementById(id);
+ const pageSize = 12; let all = [], filtered = [], page = 0, selected = null;
+ const esc = (s) => String(s ?? '');
+ function renderDetail(c) {
+   selected = c?.id ?? null;
+   const root = $('detail'); root.replaceChildren();
+   if (!c) { root.innerHTML = '<div class="eyebrow">CASE DETAIL</div><div class="empty">没有匹配题目。</div>'; return; }
+   const eyebrow=document.createElement('div'); eyebrow.className='eyebrow'; eyebrow.textContent=c.source+' · '+c.domain;
+   const h=document.createElement('h3'); h.textContent=c.id+'  /  #'+c.seq;
+   const qh=document.createElement('h4'); qh.textContent='题目内容';
+   const q=document.createElement('div'); q.className='question'; q.textContent=c.question;
+   const ch=document.createElement('h4'); ch.textContent='判定标准';
+   const cr=document.createElement('div'); cr.className='criterion'; cr.textContent=c.criterion || '源题库未提供逐题判定标准。';
+   root.append(eyebrow,h,qh,q,ch,cr);
+ }
+ function updateFilters() {
+   const query=$('search').value.trim().toLowerCase(), src=$('source').value, dom=$('domain').value;
+   filtered=all.filter(c=>(!src||c.source===src)&&(!dom||c.domain===dom)&&(!query||[c.id,c.question,c.criterion,c.domain].join(' ').toLowerCase().includes(query)));
+   page=0; renderList();
+ }
+ function renderList() {
+   const start=page*pageSize, items=filtered.slice(start,start+pageSize), list=$('case-list'); list.replaceChildren();
+   $('shown').textContent='显示 '+(filtered.length?start+1:0)+'–'+Math.min(start+pageSize,filtered.length)+' / '+filtered.length+' 题';
+   $('page-label').textContent='第 '+(page+1)+' / '+Math.max(1,Math.ceil(filtered.length/pageSize))+' 页';
+   $('prev').disabled=page===0; $('next').disabled=(page+1)*pageSize>=filtered.length;
+   if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent='没有符合条件的题目';list.append(e);renderDetail(null);return;}
+   items.forEach(c=>{const el=document.createElement('div');el.className='case'+(selected===c.id?' selected':'');el.tabIndex=0;
+     const top=document.createElement('div');top.className='case-top';const id=document.createElement('span');id.className='case-id';id.textContent=c.id;
+     const tag=document.createElement('span');tag.className='tag';tag.textContent=c.source+(c.criterion?' · 有判据':' · 无判据');top.append(id,tag);
+     const p=document.createElement('p');p.textContent=c.question;el.append(top,p);
+     const choose=()=>{renderDetail(c);renderList();};el.addEventListener('click',choose);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});list.append(el);
+   });
+   if(!selected||!items.some(c=>c.id===selected))renderDetail(items[0]);
+ }
+ async function init(){
+   try{
+     const response=await fetch('./cases.json',{cache:'no-store'});if(!response.ok)throw new Error('cases.json 未找到（HTTP '+response.status+'）');
+     const data=await response.json();all=Array.isArray(data.cases)?data.cases:[];
+     if(!all.length)throw new Error('题库数据为空，请重新生成');
+     $('total').textContent=all.length.toLocaleString();$('sources').textContent=new Set(all.map(c=>c.source)).size;$('domains').textContent=new Set(all.map(c=>c.domain)).size;$('criteria').textContent=all.filter(c=>c.criterion).length.toLocaleString();
+     $('load-status').textContent='题库已载入 · '+(data.version||1);
+     [...new Set(all.map(c=>c.source))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;$('source').append(o);});
+     [...new Set(all.map(c=>c.domain))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;$('domain').append(o);});
+     updateFilters();
+   }catch(e){$('load-status').textContent='数据加载失败';$('case-list').innerHTML='<div class="error">'+esc(e.message)+'</div>';}
+ }
+ ['search','source','domain'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',updateFilters));
+ $('prev').addEventListener('click',()=>{page=Math.max(0,page-1);renderList();});
+ $('next').addEventListener('click',()=>{page++;renderList();});
+ init();
+})();
+</script>
+</body></html>
