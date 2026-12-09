@@ -71,7 +71,7 @@
      [...new Set(all.map(c=>c.source))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;$('source').append(o);});
      [...new Set(all.map(c=>c.domain))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;$('domain').append(o);});
      updateFilters();
-   }catch(e){$('load-status').textContent='数据加载失败';$('case-list').innerHTML='<div class="error">'+esc(e.message)+'</div>';}
+   }catch(err){$('load-status').textContent='数据加载失败';const box=document.createElement('div');box.className='error';box.textContent=err.message;$('case-list').replaceChildren(box);}
  }
  ['search','source','domain'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',updateFilters));
  $('prev').addEventListener('click',()=>{page=Math.max(0,page-1);renderList();});
