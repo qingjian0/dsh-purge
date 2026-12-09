@@ -1,0 +1,33 @@
+name: Evaluation workspace verification
+
+on:
+  pull_request:
+    paths:
+      - "client.js"
+      - "lib/**"
+      - "eval/**"
+      - "package.json"
+      - ".github/workflows/eval-verify.yml"
+  push:
+    branches:
+      - master
+      - ui/eval-workspace
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify evaluation dataset
+        run: node eval/score.mjs --verify
+      - name: Check JavaScript syntax
+        run: |
+          node --check eval/score.mjs
+          node --check lib/index.js
+          node --check client.js
+      - name: Validate normalized JSON dataset
+        run: |
+          node -e "const d=require('./eval/cases.json'); if(d.total!==436 || d.cases.length!==436) process.exit(1); if(new Set(d.cases.map(x=>x.source+':'+x.id)).size!==436) process.exit(1); if(d.cases.some(x=>!x.id || !x.question)) process.exit(1); console.log('436 cases validated; criteria:', d.cases.filter(x=>x.criterion).length)"
