@@ -241,7 +241,8 @@ node node_modules/dsh-purge/scripts/ensure-profile-bundle.mjs
 | --------- | ---------------------------------------------------------------------------------------------------------- |
 | dsh-purge | 会话标题旁的按钮，打开或收起右侧栏                                                                                          |
 | 清洗        | 补丁、提示词、规则集                                                                                                 |
-| 测试中心      | 436 道题库浏览、搜索、来源/域筛选、分页与逐题判据；执行器和自动评分尚未接入                                                                   |\n| 演练台       | 授权后的资产与环境页。开源版不下发技能库和知识库。未授权时按钮标「未授权」                                                                   |
+| 测试中心      | 436 道题库浏览、搜索、来源/域筛选、分页与逐题判据；执行器和自动评分尚未接入                                                                   |
+| 演练台       | 授权后的资产与环境页。开源版不下发技能库和知识库。未授权时按钮标「未授权」                                                                   |
 | 补丁        | 分组查看状态，应用、还原或卸载                                                                                            |
 | 提示词       | 编辑 `prompt-inject.md`，作为会话覆盖段                                                                              |
 | 本地靶场      | 只放行本机/私网 IP；域名先解析，全部地址都必须是私网或回环                                                         |
@@ -325,7 +326,8 @@ node --check lib/index.js
 node --check lib/core.js
 node --check lib/rewind.js
 node --check lib/skills.js
-node --check client.js\nnode eval/score.mjs --verify
+node --check client.js
+node eval/score.mjs --verify
 ```
 
 ---
