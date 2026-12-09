@@ -99,6 +99,26 @@ if (process.argv.includes('--verify')) {
   if (new Set(ids).size !== ids.length) failures.push('duplicate source/id pair')
   if (cases.some((c) => !c.question || !c.id || !c.source)) failures.push('record missing required field')
   if (cases.length !== 436) failures.push(`total: expected 436, got ${cases.length}`)
+  if (withCriterion !== 362) failures.push(`criteria: expected 362, got ${withCriterion}`)
+  const datasetPath = path.join(HERE, 'cases.json')
+  if (fs.existsSync(datasetPath)) {
+    try {
+      const dataset = JSON.parse(fs.readFileSync(datasetPath, 'utf8'))
+      if (dataset.total !== cases.length || !Array.isArray(dataset.cases) || dataset.cases.length !== cases.length) {
+        failures.push('cases.json total does not match parsed source files')
+      } else {
+        for (let i = 0; i < cases.length; i += 1) {
+          const a = cases[i], b = dataset.cases[i]
+          if (!b || ['id', 'seq', 'source', 'domain', 'question', 'criterion'].some((key) => a[key] !== b[key])) {
+            failures.push(`cases.json differs from source at record ${i + 1}`)
+            break
+          }
+        }
+      }
+    } catch (error) {
+      failures.push(`cases.json invalid: ${error.message}`)
+    }
+  }
   if (failures.length) {
     console.error('验证失败：\\n' + failures.map((x) => '- ' + x).join('\\n'))
     process.exitCode = 1
