@@ -9544,6 +9544,7 @@ body[data-ds-dark-theme] .rt-dock,body[data-ds-dark-theme] .rt-full,.dshp-dock[d
 			}, [st.tab, st.open]);
 			const onTab = (id) => {
 				if (id === "drill") { requestDrill("tab"); return; }
+				if (id === "test") { setDock({ tab: "test", authOpen: false, pending: "tab" }); return; }
 				setDock({ tab: "clean", authOpen: false, pending: "tab" });
 			};
 			const startDrag = (e) => {
@@ -9626,9 +9627,15 @@ body[data-ds-dark-theme] .rt-dock,body[data-ds-dark-theme] .rt-full,.dshp-dock[d
 			};
 			const body = st.tab === "clean"
 				? h(SettingsRoot, { t })
-				: (readDrillAuth() && __dshPurgeDrill.Panel
-					? h(__dshPurgeDrill.Panel, { embedded: true })
-					: h("div", { style: { padding: 16, color: "var(--dsw-alias-label-secondary)" } }, t("dock.unauthorized")));
+				: st.tab === "test"
+					? h("iframe", {
+						title: "DSH Purge Test Center",
+						src: "/dsh-purge/eval/workspace",
+						style: { display: "block", width: "100%", height: "100%", minHeight: 0, flex: 1, border: 0, background: "transparent" },
+					})
+					: (readDrillAuth() && __dshPurgeDrill.Panel
+						? h(__dshPurgeDrill.Panel, { embedded: true })
+						: h("div", { style: { padding: 16, color: "var(--dsw-alias-label-secondary)" } }, t("dock.unauthorized")));
 			const panel = h("div", {
 				className: "dshp-dock",
 				"data-theme": dockTheme === "white" ? "white" : "dusk",
@@ -9658,6 +9665,13 @@ body[data-ds-dark-theme] .rt-dock,body[data-ds-dark-theme] .rt-full,.dshp-dock[d
 						"aria-selected": st.tab === "clean" ? "true" : "false",
 						onClick: () => onTab("clean"),
 					}, t("dock.clean")),
+					h("button", {
+						type: "button",
+						className: "dshp-dock-tab" + (st.tab === "test" ? " on" : ""),
+						role: "tab",
+						"aria-selected": st.tab === "test" ? "true" : "false",
+						onClick: () => onTab("test"),
+					}, "测试中心"),
 					h("button", {
 						type: "button",
 						className: "dshp-dock-tab" + (st.tab === "drill" ? " on" : ""),
