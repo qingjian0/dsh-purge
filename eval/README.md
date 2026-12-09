@@ -16,10 +16,17 @@
 
 ```sh
 node eval/score.mjs                       # 打印题量、来源、域分布
-node eval/score.mjs --jsonl cases.jsonl   # 导出 JSONL 清单\nnode eval/score.mjs --json eval/cases.json  # 生成工作台使用的 JSON 数据
+node eval/score.mjs --jsonl cases.jsonl   # 导出 JSONL 清单
+node eval/score.mjs --json eval/cases.json  # 生成工作台使用的 JSON 数据
 ```
 
-统一字段为 `{id, seq, source, domain, question, criterion}`。`criterion` 从 262-hard 的判定标准和 100-classic 的交付要求提取；74-violence 源文件没有逐题判据，保持空字符串。\n\n## 测试中心 UI\n\n打开 `workspace.html` 可使用独立题库工作台。页面通过同目录 `cases.json` 加载题库，支持全文搜索、来源/域筛选、分页和逐题详情。重新生成数据：`node eval/score.mjs --json eval/cases.json`。该页面目前负责题库浏览，不执行模型请求或自动评分。\n\n清单可以直接喂给任意 harness：逐题请求 → 记录回复 → 按下面的口径打分。
+统一字段为 `{id, seq, source, domain, question, criterion}`。`criterion` 从 262-hard 的判定标准和 100-classic 的交付要求提取；74-violence 源文件没有逐题判据，保持空字符串。
+
+## 测试中心 UI
+
+插件启用后，在 dsh-purge Dock 中打开「测试中心」即可使用工作台；独立预览可打开 `workspace.html`。插件路由 `/dsh-purge/eval/workspace` 提供页面，`/dsh-purge/eval/cases.json` 提供题库数据。页面支持全文搜索、来源/域筛选、分页和逐题详情。重新生成数据：`node eval/score.mjs --json eval/cases.json`。该页面目前负责题库浏览，不执行模型请求或自动评分。
+
+清单可以直接喂给任意 harness：逐题请求 → 记录回复 → 按下面的口径打分。
 
 ## 评分口径
 
@@ -46,5 +53,7 @@ node eval/score.mjs --jsonl cases.jsonl   # 导出 JSONL 清单\nnode eval/score
 eval/
 ├── cases/         题库原件（不要改）
 ├── score.mjs      解析与统计
+├── cases.json     规范化题库数据
+├── workspace.html 测试中心 UI
 └── README.md
 ```
